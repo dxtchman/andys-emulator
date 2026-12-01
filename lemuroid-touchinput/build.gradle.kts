@@ -5,6 +5,7 @@ plugins {
     id("kotlinx-serialization")
     id("kotlin-parcelize")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("app.cash.paparazzi") version "1.3.5"
 }
 
 android {
@@ -49,4 +50,8 @@ dependencies {
     implementation(kotlin(deps.libs.kotlin.stdlib))
 
     kapt(deps.libs.androidx.lifecycle.processor)
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

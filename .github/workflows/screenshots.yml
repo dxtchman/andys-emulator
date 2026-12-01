@@ -1,0 +1,28 @@
+name: Control screenshots
+on:
+  push:
+    branches: [andy/screenshots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Record
+        run: |
+          chmod +x gradlew
+          ./gradlew :lemuroid-touchinput:recordPaparazziDebug --stacktrace || true
+          find . -path '*snapshots*' -name '*.png' | head -20
+      - name: Commit images
+        run: |
+          mkdir -p shots
+          find . -path '*snapshots/images*' -name '*.png' -exec cp {} shots/ \;
+          ls shots
+          git config user.name ci && git config user.email ci@example.com
+          git add shots && git commit -m "screenshots [skip ci]" && git push || true
