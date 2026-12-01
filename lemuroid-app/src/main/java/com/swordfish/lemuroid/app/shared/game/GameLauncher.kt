@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 class GameLauncher(
     private val coresSelection: CoresSelection,
     private val gameLaunchTaskHandler: GameLaunchTaskHandler,
+    val externalGameLauncher: ExternalGameLauncher,
 ) {
     @OptIn(DelicateCoroutinesApi::class)
     fun launchGameAsync(
@@ -22,13 +23,17 @@ class GameLauncher(
         loadSave: Boolean,
         leanback: Boolean,
     ): Boolean {
+        val system = GameSystem.findById(game.systemId)
+        if (system.launchesExternally) {
+            return externalGameLauncher.launch(activity, game, system.id)
+        }
+
         if (GameProcessLock.isHeldByAnotherProcess(activity.applicationContext)) {
             activity.displayToast(R.string.game_process_another_game_running)
             return false
         }
 
         GlobalScope.launch {
-            val system = GameSystem.findById(game.systemId)
             val coreConfig = coresSelection.getCoreConfigForSystem(system)
             gameLaunchTaskHandler.handleGameStart(activity.applicationContext)
             BaseGameActivity.launchGame(activity, coreConfig, game, loadSave, leanback)

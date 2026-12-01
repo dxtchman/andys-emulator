@@ -65,6 +65,8 @@ object ShaderChooser {
             SystemID.WS -> ShaderConfig.LCD
             SystemID.WSC -> ShaderConfig.LCD
             SystemID.NINTENDO_3DS -> ShaderConfig.LCD
+            SystemID.GAMECUBE, SystemID.WII -> ShaderConfig.Default
+            SystemID.PS2, SystemID.SWITCH -> ShaderConfig.Default
         }
     }
 
@@ -288,6 +290,8 @@ object ShaderChooser {
             SystemID.WS -> upscale16BitsMobile
             SystemID.WSC -> upscale16BitsMobile
             SystemID.NINTENDO_3DS -> modern
+            SystemID.GAMECUBE, SystemID.WII -> modern
+            SystemID.PS2, SystemID.SWITCH -> modern
         }
     }
 }

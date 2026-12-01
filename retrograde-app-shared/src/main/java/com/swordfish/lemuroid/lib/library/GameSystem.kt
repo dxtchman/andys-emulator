@@ -38,8 +38,40 @@ data class GameSystem(
     val hasMultiDiskSupport: Boolean = false,
     val fastForwardSupport: Boolean = true,
     val hasTouchScreen: Boolean = false,
+    // No emulator inside the app: games open in a separate emulator app (Switch, PS2).
+    val launchesExternally: Boolean = false,
+    // Folder names (case-insensitive) that put a game in this system, ES-DE style: ROMs/gc/...
+    val folderNames: List<String> = listOf(),
 ) {
     companion object {
+        private val FOLDER_ONLY_SCAN =
+            ScanOptions(
+                scanByFilename = false,
+                scanByUniqueExtension = false,
+                scanByPathAndFilename = false,
+                scanByPathAndSupportedExtensions = false,
+            )
+
+        private val DOLPHIN_EXTENSIONS =
+            listOf("iso", "gcm", "gcz", "rvz", "ciso", "wia", "wbfs", "wad", "dol", "elf", "tgc", "m3u")
+
+        private val DOLPHIN_CORE_CONFIG =
+            SystemCoreConfig(
+                CoreID.DOLPHIN,
+                controllerConfigs =
+                    hashMapOf(
+                        0 to arrayListOf(ControllerConfigs.PSX_DUALSHOCK),
+                    ),
+                defaultSettings =
+                    listOf(
+                        CoreVariable("dolphin_renderer", "Hardware"),
+                    ),
+                statesSupported = false,
+                skipDuplicateFrames = false,
+                supportedOnlyArchitectures = setOf("arm64-v8a"),
+                useFileDescriptorPath = true,
+            )
+
         private val SYSTEMS =
             listOf(
                 GameSystem(
@@ -1297,6 +1329,54 @@ data class GameSystem(
                     uniqueExtensions = listOf("3ds"),
                     hasTouchScreen = true,
                 ),
+                GameSystem(
+                    SystemID.GAMECUBE,
+                    "Nintendo - GameCube",
+                    R.string.game_system_title_gamecube,
+                    R.string.game_system_abbr_gamecube,
+                    listOf(DOLPHIN_CORE_CONFIG),
+                    uniqueExtensions = listOf(),
+                    supportedExtensions = DOLPHIN_EXTENSIONS,
+                    scanOptions = FOLDER_ONLY_SCAN,
+                    folderNames = listOf("gc", "gamecube", "ngc_gamecube"),
+                ),
+                GameSystem(
+                    SystemID.WII,
+                    "Nintendo - Wii",
+                    R.string.game_system_title_wii,
+                    R.string.game_system_abbr_wii,
+                    listOf(DOLPHIN_CORE_CONFIG),
+                    uniqueExtensions = listOf(),
+                    supportedExtensions = DOLPHIN_EXTENSIONS,
+                    scanOptions = FOLDER_ONLY_SCAN,
+                    folderNames = listOf("wii"),
+                ),
+                GameSystem(
+                    SystemID.PS2,
+                    "Sony - PlayStation 2",
+                    R.string.game_system_title_ps2,
+                    R.string.game_system_abbr_ps2,
+                    listOf(),
+                    uniqueExtensions = listOf(),
+                    supportedExtensions = listOf("iso", "chd", "cso", "zso", "gz", "bin", "cue", "img", "mdf", "nrg", "isz", "elf", "m3u"),
+                    scanOptions = FOLDER_ONLY_SCAN,
+                    fastForwardSupport = false,
+                    launchesExternally = true,
+                    folderNames = listOf("ps2", "playstation2", "playstation 2"),
+                ),
+                GameSystem(
+                    SystemID.SWITCH,
+                    "Nintendo - Switch",
+                    R.string.game_system_title_switch,
+                    R.string.game_system_abbr_switch,
+                    listOf(),
+                    uniqueExtensions = listOf(),
+                    supportedExtensions = listOf("nsp", "xci", "nca", "nro", "nso"),
+                    scanOptions = FOLDER_ONLY_SCAN,
+                    fastForwardSupport = false,
+                    launchesExternally = true,
+                    folderNames = listOf("switch", "nintendo switch"),
+                ),
             )
 
         private val byIdCache by lazy { mapOf(*SYSTEMS.map { it.id.dbname to it }.toTypedArray()) }
@@ -1311,6 +1391,12 @@ data class GameSystem(
         }
 
         fun findById(id: String): GameSystem = byIdCache.getValue(id)
+
+        /** The system whose folder (ES-DE style, e.g. ROMs/gc) contains this file, if any. */
+        fun findByFolder(folderNames: List<String>): GameSystem? {
+            val lower = folderNames.map { it.lowercase(Locale.US) }
+            return SYSTEMS.firstOrNull { system -> system.folderNames.any { it in lower } }
+        }
 
         fun all() = SYSTEMS
 

@@ -17,6 +17,22 @@
         android:name="android.hardware.microphone"
         android:required="false" />
 
+    <!-- Emulator apps Andy's Emulator can open games in (Switch, PS2, GameCube/Wii). -->
+    <queries>
+        <package android:name="dev.eden.eden_emulator" />
+        <package android:name="dev.legacy.eden_emulator" />
+        <package android:name="dev.eden.eden_emulator.nightly" />
+        <package android:name="dev.legacy.eden_emulator.nightly" />
+        <package android:name="org.kenjinx.android" />
+        <package android:name="come.nanodata.armsx2" />
+        <package android:name="com.armsx2" />
+        <package android:name="com.armsx2.nightly" />
+        <package android:name="xyz.aethersx2.android" />
+        <package android:name="xyz.aethersx2.tturnip" />
+        <package android:name="xyz.aethersx2.cturnip" />
+        <package android:name="org.dolphinemu.dolphinemu" />
+    </queries>
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.VIBRATE" />

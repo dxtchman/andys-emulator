@@ -45,6 +45,8 @@ class CoreUpdaterImpl(
     // This is the last tagged versions of cores.
     companion object {
         private const val CORES_VERSION = "1.17.0"
+        private const val DOLPHIN_CORE_URL =
+            "https://github.com/dxtchman/andys-emulator/releases/download/dolphin-core/dolphin_libretro_android.so.zip"
     }
 
     private val baseUri = Uri.parse("https://github.com/Swordfish90/LemuroidCores/")
@@ -97,6 +99,13 @@ class CoreUpdaterImpl(
             deleteOutdatedCores(mainCoresDirectory, CORES_VERSION)
         }
 
+        // Dolphin (GameCube/Wii) isn't part of Lemuroid's core set: it's built and published on
+        // Andy's Emulator's own GitHub releases, zipped.
+        if (coreID == CoreID.DOLPHIN) {
+            downloadZippedCore(Uri.parse(DOLPHIN_CORE_URL), destFile)
+            return destFile
+        }
+
         val uri =
             baseUri.buildUpon()
                 .appendEncodedPath("raw/$CORES_VERSION/lemuroid_core_${coreID.coreName}/src/main/jniLibs/")
@@ -109,6 +118,35 @@ class CoreUpdaterImpl(
             return destFile
         } catch (e: Throwable) {
             destFile.safeDelete()
+            throw e
+        }
+    }
+
+    private suspend fun downloadZippedCore(
+        uri: Uri,
+        destFile: File,
+    ) {
+        val partial = File(destFile.parentFile, destFile.name + ".part")
+        try {
+            val response = api.downloadZip(uri.toString())
+            if (!response.isSuccessful) throw Exception("Core download failed: ${response.code()}")
+            withContext(Dispatchers.IO) {
+                response.body()?.use { zip ->
+                    var found = false
+                    while (true) {
+                        val entry = zip.nextEntry ?: break
+                        if (entry.isDirectory || !entry.name.endsWith(".so")) continue
+                        partial.outputStream().use { zip.copyTo(it) }
+                        found = true
+                        break
+                    }
+                    if (!found) throw Exception("No core inside the download")
+                }
+                if (!partial.renameTo(destFile)) throw Exception("Couldn't install core")
+            }
+        } catch (e: Throwable) {
+            partial.delete()
+            destFile.delete()
             throw e
         }
     }

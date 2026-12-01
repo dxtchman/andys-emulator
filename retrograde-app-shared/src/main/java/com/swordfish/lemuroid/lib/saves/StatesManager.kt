@@ -59,6 +59,24 @@ class StatesManager(private val directoriesManager: DirectoriesManager) {
         setSaveState(getAutoSaveFileName(game), coreID.coreName, saveState)
     }
 
+    /** Moves a broken auto-save out of the way (kept as a ".bad" backup) so it's never loaded again. */
+    suspend fun discardAutoSave(
+        game: Game,
+        coreID: CoreID,
+    ) = withContext(Dispatchers.IO) {
+        val fileName = getAutoSaveFileName(game)
+        listOf(
+            getStateFile(fileName, coreID.coreName),
+            getMetadataStateFile(fileName, coreID.coreName),
+        ).forEach { file ->
+            if (file.exists()) {
+                val backup = File(file.parentFile, file.name + ".bad")
+                backup.delete()
+                if (!file.renameTo(backup)) file.delete()
+            }
+        }
+    }
+
     suspend fun getSavedSlotsInfo(
         game: Game,
         coreID: CoreID,

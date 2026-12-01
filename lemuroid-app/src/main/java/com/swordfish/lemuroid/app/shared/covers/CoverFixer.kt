@@ -48,6 +48,8 @@ object CoverFixer {
                 if (!force && prefs.getBoolean(doneKey, false)) continue
 
                 val system = runCatching { GameSystem.findById(game.systemId) }.getOrNull() ?: continue
+                // libretro has no Switch cover collection.
+                if (system.id == SystemID.SWITCH) continue
                 val serverSystem = if (system.id == SystemID.MAME2003PLUS) "MAME" else system.libretroFullName
                 val repo = serverSystem.replace(" ", "_")
                 // Offline or rate limited: leave the game alone and try again next launch.

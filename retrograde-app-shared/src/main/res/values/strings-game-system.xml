@@ -72,4 +72,12 @@
     <string name="game_system_title_3ds">Nintendo 3DS (Beta)</string>
 
     <string name="game_system_title_arcade">Arcade</string>
+    <string name="game_system_abbr_gamecube" translatable="false">GC</string>
+    <string name="game_system_abbr_wii" translatable="false">Wii</string>
+    <string name="game_system_abbr_ps2" translatable="false">PS2</string>
+    <string name="game_system_abbr_switch" translatable="false">Switch</string>
+    <string name="game_system_title_gamecube" translatable="false">GameCube</string>
+    <string name="game_system_title_wii" translatable="false">Wii</string>
+    <string name="game_system_title_ps2" translatable="false">PlayStation 2</string>
+    <string name="game_system_title_switch" translatable="false">Nintendo Switch</string>
 </resources>

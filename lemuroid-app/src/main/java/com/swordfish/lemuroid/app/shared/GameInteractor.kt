@@ -12,6 +12,7 @@ import com.swordfish.lemuroid.app.shared.main.BusyActivity
 import com.swordfish.lemuroid.common.displayToast
 import com.swordfish.lemuroid.lib.library.covers.CustomCoverManager
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
+import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -32,6 +33,10 @@ class GameInteractor(
             return
         }
         gameLauncher.launchGameAsync(activity.activity(), game, true, useLeanback)
+    }
+
+    fun onPlayInDolphin(game: Game) {
+        gameLauncher.externalGameLauncher.launch(activity.activity(), game, SystemID.GAMECUBE)
     }
 
     fun onGameRestart(game: Game) {

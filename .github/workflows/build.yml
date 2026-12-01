@@ -2,7 +2,9 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
+    paths-ignore:
+      - '.github/workflows/dolphin-core.yml'
   workflow_dispatch:
 
 permissions:
@@ -35,6 +37,7 @@ jobs:
           path: AndysEmulator.apk
 
       - name: Publish release (direct APK download)
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}

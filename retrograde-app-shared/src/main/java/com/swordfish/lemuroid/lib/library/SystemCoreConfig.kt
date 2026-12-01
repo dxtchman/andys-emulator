@@ -19,4 +19,7 @@ data class SystemCoreConfig(
     val skipDuplicateFrames: Boolean = true,
     val supportedOnlyArchitectures: Set<String>? = null,
     val supportsMicrophone: Boolean = false,
+    // Hands the core a /proc/self/fd path to the original file instead of copying it into the
+    // app first. For disc systems whose games are several GB (GameCube, Wii).
+    val useFileDescriptorPath: Boolean = false,
 ) : Serializable

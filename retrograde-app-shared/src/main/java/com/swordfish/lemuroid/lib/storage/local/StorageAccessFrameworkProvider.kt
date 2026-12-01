@@ -2,13 +2,16 @@ package com.swordfish.lemuroid.lib.storage.local
 
 import android.content.Context
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
+import android.system.Os
 import androidx.documentfile.provider.DocumentFile
 import androidx.leanback.preference.LeanbackPreferenceFragment
 import com.swordfish.lemuroid.common.kotlin.extractEntryToFile
 import com.swordfish.lemuroid.common.kotlin.isZipped
 import com.swordfish.lemuroid.common.kotlin.writeToFile
 import com.swordfish.lemuroid.lib.R
+import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.db.entity.DataFile
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
@@ -42,7 +45,24 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
     }
 
     override fun getStorageFile(baseStorageFile: BaseStorageFile): StorageFile? {
+        // Games in a system folder (ES-DE style, e.g. ROMs/gc or ROMs/switch) are known from the
+        // folder alone. These are multi-GB discs and cartridges, so don't read them to identify them.
+        findSystemByFolder(baseStorageFile)?.let { system ->
+            return StorageFile(
+                name = baseStorageFile.name,
+                size = baseStorageFile.size,
+                uri = baseStorageFile.uri,
+                path = baseStorageFile.uri.path,
+                systemID = system.id.takeIf { baseStorageFile.extension.lowercase() in system.supportedExtensions },
+            )
+        }
         return DocumentFileParser.parseDocumentFile(context, baseStorageFile)
+    }
+
+    private fun findSystemByFolder(baseStorageFile: BaseStorageFile): GameSystem? {
+        val documentId = runCatching { DocumentsContract.getDocumentId(baseStorageFile.uri) }.getOrNull() ?: return null
+        val folders = documentId.substringAfter(':').split('/').dropLast(1)
+        return GameSystem.findByFolder(folders)
     }
 
     private fun getExternalFolder(): String? {
@@ -135,11 +155,39 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
 
         val isZipped = originalDocument.isZipped() && originalDocument.name != game.fileName
 
+        val coreConfigs = runCatching { GameSystem.findById(game.systemId).systemCoreConfigs }.getOrDefault(listOf())
+        if (!isZipped && coreConfigs.any { it.useFileDescriptorPath }) {
+            return getGameRomFilesFromDescriptor(game, originalDocumentUri)
+        }
+
         return when {
             isZipped && dataFiles.isEmpty() -> getGameRomFilesZipped(game, originalDocument)
             allowVirtualFiles -> getGameRomFilesVirtual(game, dataFiles)
             else -> getGameRomFilesStandard(game, dataFiles, originalDocument)
         }
+    }
+
+    /**
+     * Opens the game in place and gives the core a /proc/self/fd path to it. The descriptor stays
+     * open for the life of the game process (only one game runs per process).
+     */
+    private fun getGameRomFilesFromDescriptor(
+        game: Game,
+        uri: Uri,
+    ): RomFiles {
+        val descriptor = context.contentResolver.openFileDescriptor(uri, "r")!!
+        synchronized(openDescriptors) {
+            openDescriptors.forEach { runCatching { it.close() } }
+            openDescriptors.clear()
+            openDescriptors.add(descriptor)
+        }
+        // Cores pick a loader by file extension, and /proc/self/fd/N has none. A symlink with the
+        // game's real name pointing at the open descriptor gives them both.
+        val linksDirectory = File(context.cacheDir, "disc-links").apply { mkdirs() }
+        linksDirectory.listFiles()?.forEach { it.delete() }
+        val link = File(linksDirectory, game.fileName.replace('/', '_'))
+        Os.symlink("/proc/self/fd/${descriptor.fd}", link.absolutePath)
+        return RomFiles.Standard(listOf(link))
     }
 
     private fun getGameRomFilesStandard(
@@ -233,6 +281,7 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
     }
 
     companion object {
+        private val openDescriptors = mutableListOf<ParcelFileDescriptor>()
         const val SAF_CACHE_SUBFOLDER = "storage-framework-games"
         const val VIRTUAL_FILE_PATH = "/virtual/file/path"
     }

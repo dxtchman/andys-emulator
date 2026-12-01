@@ -60,6 +60,8 @@ import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameTexts
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSmallGameImage
+import com.swordfish.lemuroid.app.shared.game.ExternalGameLauncher
+import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import timber.log.Timber
 
@@ -76,6 +78,7 @@ fun MainGameContextActions(
     onClearCustomName: (Game) -> Unit,
     onSetCustomCoverUri: (Game, String) -> Unit,
     onClearCustomCoverUri: (Game) -> Unit,
+    onPlayInDolphin: (Game) -> Unit = {},
 ) {
     val modalSheetState = rememberModalBottomSheetState(true)
     val selectedGame = selectedGameState.value
@@ -105,6 +108,7 @@ fun MainGameContextActions(
                 onClearCustomName = onClearCustomName,
                 onSetCustomCoverUri = onSetCustomCoverUri,
                 onClearCustomCoverUri = onClearCustomCoverUri,
+                onPlayInDolphin = onPlayInDolphin,
             )
         }
     }
@@ -123,6 +127,7 @@ private fun ContextActionContent(
     onClearCustomName: (Game) -> Unit,
     onSetCustomCoverUri: (Game, String) -> Unit,
     onClearCustomCoverUri: (Game) -> Unit,
+    onPlayInDolphin: (Game) -> Unit,
 ) {
     val context = LocalContext.current
     var showCustomNameDialog by remember { mutableStateOf(false) }
@@ -169,6 +174,19 @@ private fun ContextActionContent(
                 selectedGameState.value = null
             },
         )
+
+        val isDolphinGame = selectedGame.systemId == SystemID.GAMECUBE.dbname || selectedGame.systemId == SystemID.WII.dbname
+        val dolphinInstalled = remember { ExternalGameLauncher.isInstalled(context, "org.dolphinemu.dolphinemu") }
+        if (isDolphinGame && dolphinInstalled) {
+            ContextActionEntry(
+                label = stringResource(id = R.string.game_context_menu_play_in_dolphin),
+                icon = Icons.Default.PlayArrow,
+                onClick = {
+                    onPlayInDolphin(selectedGame)
+                    selectedGameState.value = null
+                },
+            )
+        }
 
         if (selectedGame.isFavorite) {
             ContextActionEntry(

@@ -3,4 +3,10 @@
     <string name="settings_title_theme">Theme</string>
     <string name="settings_description_theme">Colors, presets and roundness</string>
     <string name="settings_category_appearance">Appearance</string>
+    <string name="autosave_broken_restarted">Your last saved spot didn\'t load right, so the game started fresh. In-game saves are safe.</string>
+    <string name="autosave_broken_skipped">Your last saved spot froze the game last time, so it started fresh. In-game saves are safe.</string>
+    <string name="autosave_broken_reopen">That saved spot froze the game. Open the game again and it will start fresh.</string>
+    <string name="external_emulator_missing">Install %1$s to play this game. Andy\'s Emulator opens it for you once it\'s on your phone.</string>
+    <string name="external_emulator_failed">%1$s wouldn\'t open this game. Open %1$s once and give it access to this game\'s folder, then try again.</string>
+    <string name="game_context_menu_play_in_dolphin">Play in Dolphin app</string>
 </resources>
