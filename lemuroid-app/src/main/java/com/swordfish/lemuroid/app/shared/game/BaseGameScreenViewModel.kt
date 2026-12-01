@@ -40,10 +40,13 @@ import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import gg.padkit.inputevents.InputEvent
 import gg.padkit.inputstate.InputState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 class BaseGameScreenViewModel(
@@ -346,6 +349,32 @@ class BaseGameScreenViewModel(
         touchControls.handleVirtualInputEvent(events)
     }
 
+    private var periodicSaveJob: Job? = null
+
+    // Save in-game data and the resume point every couple of minutes while playing, so progress
+    // survives the app being killed, the battery dying, or a crash.
+    override fun onResume(owner: LifecycleOwner) {
+        super.onResume(owner)
+        periodicSaveJob?.cancel()
+        periodicSaveJob =
+            viewModelScope.launch {
+                while (true) {
+                    delay(PERIODIC_SAVE_MS)
+                    if (loadingState.value) continue
+                    runCatching {
+                        val snapshot = withContext(Dispatchers.IO) { saves.captureSaveSnapshot(true) }
+                        withContext(Dispatchers.IO) { saves.writeSaveSnapshot(snapshot) }
+                    }.onFailure { Timber.e(it, "Periodic save failed") }
+                }
+            }
+    }
+
+    override fun onPause(owner: LifecycleOwner) {
+        periodicSaveJob?.cancel()
+        periodicSaveJob = null
+        super.onPause(owner)
+    }
+
     override fun onCreate(owner: LifecycleOwner) {
         super.onCreate(owner)
 
@@ -364,5 +393,9 @@ class BaseGameScreenViewModel(
 
     fun sendMotionEvent(event: MotionEvent): Boolean {
         return inputs.sendMotionEvent(event)
+    }
+
+    companion object {
+        private const val PERIODIC_SAVE_MS = 120_000L
     }
 }

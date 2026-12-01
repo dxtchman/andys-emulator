@@ -90,6 +90,7 @@ class GameViewModelSaves(
     suspend fun captureSaveSnapshot(useEmulationThread: Boolean): SaveSnapshot? {
         val retroGameView = retroGameView.retroGameView ?: return null
         val sramState = retroGameView.serializeSRAM(useEmulationThread)
+        resolveTrustBeforeSaving()
         val autoSaveState =
             if (isAutoSaveEnabled() && autoSaveTrusted) getCurrentSaveState(useEmulationThread) else null
         return SaveSnapshot(sramState, autoSaveState)
@@ -119,7 +120,7 @@ class GameViewModelSaves(
 
         // The last time this auto-save was loaded, the game never proved it was running (it froze
         // or stayed black and the player gave up). Don't load it again.
-        if (guard.isPending(game, coreID)) {
+        if (guard.shouldSkip(game, coreID)) {
             Timber.w("Skipping auto-save for ${game.title}: it never finished loading last time")
             statesManager.discardAutoSave(game, coreID)
             guard.clear(game, coreID)
@@ -132,6 +133,7 @@ class GameViewModelSaves(
             autoSaveTrusted = false
             guard.markPending(game, coreID)
             restoreQuickSave(saveState)
+            countFramesSinceRestore()
         } catch (e: Throwable) {
             Timber.e(e, "Error while loading auto-save")
         }
@@ -151,7 +153,36 @@ class GameViewModelSaves(
         }
     }
 
+    private val framesSinceRestore = AtomicInteger(0)
+
+    @Volatile
+    private var restoreBroken = false
+
+    private fun countFramesSinceRestore() {
+        val view = retroGameView.retroGameView ?: return
+        framesSinceRestore.set(0)
+        screenshotScope.launch {
+            view.getGLRetroEvents()
+                .filterIsInstance<GLRetroView.GLRetroEvents.FrameRendered>()
+                .collect { framesSinceRestore.incrementAndGet() }
+        }
+    }
+
+    /**
+     * Called right before saving. If the full check hasn't finished yet (the player saved or
+     * left quickly) but the game has been running normally since the restore, trust it, so
+     * progress is never thrown away just because they were fast.
+     */
+    private fun resolveTrustBeforeSaving() {
+        if (autoSaveTrusted || restoreBroken) return
+        if (framesSinceRestore.get() >= TRUST_AFTER_FRAMES) {
+            autoSaveTrusted = true
+            AutoSaveGuard(appContext).clear(game, systemCoreConfig.coreID)
+        }
+    }
+
     private suspend fun recoverFromBrokenAutoSave(guard: AutoSaveGuard) {
+        restoreBroken = true
         val coreID = systemCoreConfig.coreID
         Timber.w("Auto-save for ${game.title} left the game black or frozen. Restarting fresh.")
         statesManager.discardAutoSave(game, coreID)
@@ -170,6 +201,7 @@ class GameViewModelSaves(
 
         guard.clear(game, coreID)
         if (resetWorked) {
+            restoreBroken = false
             autoSaveTrusted = true
             sideEffects.showToast(appContext.getString(R.string.autosave_broken_restarted))
         } else {
@@ -326,5 +358,6 @@ class GameViewModelSaves(
         private const val SCREENSHOT_TIMEOUT_MS = 4_000L
         private const val RESET_TIMEOUT_MS = 3_000L
         private const val BLACK_THRESHOLD = 14
+        private const val TRUST_AFTER_FRAMES = 300
     }
 }
