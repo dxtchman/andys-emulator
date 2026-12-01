@@ -50,6 +50,7 @@ context(PadKitScope)
 fun BaseLayoutRight(
     modifier: Modifier = Modifier,
     settings: TouchControllerSettingsManager.Settings,
+    sizeFactor: Float = 1f,
     primaryDial: @Composable () -> Unit,
     secondaryDials: @Composable LayoutRadialSecondaryDialsScope.() -> Unit,
 ) {
@@ -64,7 +65,7 @@ fun BaseLayoutRight(
         primaryDial = primaryDial,
         secondaryDials = secondaryDials,
         primaryDialMaxSize =
-            160.dp *
+            160.dp * sizeFactor *
                 lerp(
                     TouchControllerSettingsManager.MIN_SCALE,
                     TouchControllerSettingsManager.MAX_SCALE,

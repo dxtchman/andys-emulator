@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
@@ -40,7 +41,10 @@ import com.swordfish.lemuroid.common.compose.textUnit
 import kotlin.math.abs
 import kotlin.math.min
 
-private const val OVER_GAME_ALPHA = 0.6f
+private const val OVER_GAME_ALPHA = 0.75f
+
+// A light rim so dark buttons stay visible over dark game scenes.
+private val OVER_GAME_RIM = Color.White.copy(alpha = 0.55f)
 
 private val SHOULDER_LABELS = setOf("L", "R", "L1", "R1", "L2", "R2")
 private val PILL_LABELS = setOf("START", "SELECT", "RESET", "DIFF.A", "DIFF.B", "OPTION 1", "OPTION 2")
@@ -77,7 +81,8 @@ private fun SolidButton(
     content: @Composable () -> Unit,
 ) {
     val base = if (pressed) color.darker(0.25f) else color
-    val alpha = if (LocalPadOverGame.current) opacity * OVER_GAME_ALPHA else opacity
+    val overGame = LocalPadOverGame.current
+    val alpha = if (overGame) opacity * OVER_GAME_ALPHA else opacity
     Box(
         modifier =
             modifier
@@ -92,7 +97,11 @@ private fun SolidButton(
                     ),
                     shape,
                 )
-                .border(1.dp, base.darker(0.35f).copy(alpha = 0.6f), shape),
+                .border(
+                    if (overGame) 1.5.dp else 1.dp,
+                    if (overGame) OVER_GAME_RIM else base.darker(0.35f).copy(alpha = 0.6f),
+                    shape,
+                ),
         contentAlignment = Alignment.Center,
     ) {
         content()
@@ -237,7 +246,8 @@ fun ConsoleDpadForeground(
     directionState: State<Offset>,
 ) {
     val direction = directionState.value
-    val alpha = if (LocalPadOverGame.current) skin.opacity * OVER_GAME_ALPHA else skin.opacity
+    val overGame = LocalPadOverGame.current
+    val alpha = if (overGame) skin.opacity * OVER_GAME_ALPHA else skin.opacity
     Canvas(
         modifier =
             Modifier
@@ -265,6 +275,8 @@ fun ConsoleDpadForeground(
                 end = Offset(left + s, top + s),
             ),
         )
+
+        if (overGame) drawPath(cross, OVER_GAME_RIM, style = Stroke(width = 1.5.dp.toPx()))
 
         // Darken whichever arms are held.
         val shade = Color.Black.copy(alpha = 0.32f)

@@ -57,6 +57,8 @@ fun PadKitScope.MelonDSRight(
     BaseLayoutRight(
         settings = settings,
         modifier = modifier,
+        // In landscape the buttons have to fit above the small touch screen.
+        sizeFactor = if (landscape) 0.85f else 1f,
         primaryDial = {
             LemuroidControlFaceButtons(
                 ids =
@@ -77,11 +79,11 @@ fun PadKitScope.MelonDSRight(
         },
         secondaryDials = {
             SecondaryButtonR()
-            // Portrait: START and SELECT below the face buttons, menu bottom right.
+            // Portrait: SELECT and START side by side under the face buttons, menu to the right.
             // Landscape: nothing below (that's the touch screen); they go up and to the left.
-            val startAngle = if (landscape) 110f else -105f
-            val selectAngle = if (landscape) 150f else -140f
-            val menuAngle = if (landscape) 190f else -60f
+            val startAngle = if (landscape) 110f else -75f
+            val selectAngle = if (landscape) 150f else -105f
+            val menuAngle = if (landscape) 190f else -30f
             LemuroidControlButton(
                 modifier = Modifier.radialPosition(startAngle),
                 id = Id.Key(KeyEvent.KEYCODE_BUTTON_START),
