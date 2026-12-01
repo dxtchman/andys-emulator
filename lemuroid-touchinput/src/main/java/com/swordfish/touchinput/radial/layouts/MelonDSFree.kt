@@ -90,32 +90,32 @@ private fun MelonDSPortrait(
     scale: Float,
 ) {
     val u = w / 100
-    val big = minOf(37 * u * scale, h * 0.62f)
-    val bottomGap = 2.5f * u
+    val big = dpMin(u * 37 * scale, h * 0.62f)
+    val bottomGap = u * 2.5f
 
     // L and R tabs in the corners.
-    CornerTab(Modifier.align(Alignment.TopStart).size(15 * u, 10 * u), "L", left = true, KeyEvent.KEYCODE_BUTTON_L1)
-    CornerTab(Modifier.align(Alignment.TopEnd).size(15 * u, 10 * u), "R", left = false, KeyEvent.KEYCODE_BUTTON_R1)
+    CornerTab(Modifier.align(Alignment.TopStart).size(u * 15, u * 10), "L", left = true, KeyEvent.KEYCODE_BUTTON_L1)
+    CornerTab(Modifier.align(Alignment.TopEnd).size(u * 15, u * 10), "R", left = false, KeyEvent.KEYCODE_BUTTON_R1)
 
     // Utility row between them.
-    val sq = 10 * u
-    val gap = 1.5f * u
+    val sq = u * 10
+    val gap = u * 1.5f
     UtilitySquare(Modifier.align(Alignment.TopCenter).offset(x = -(sq + gap)).size(sq), R.drawable.button_mic, KeyEvent.KEYCODE_BUTTON_L2)
     UtilitySquare(Modifier.align(Alignment.TopCenter).size(sq), R.drawable.button_close_screen, KeyEvent.KEYCODE_BUTTON_THUMBL)
     UtilitySquare(Modifier.align(Alignment.TopCenter).offset(x = sq + gap).size(sq), R.drawable.button_menu, KeyEvent.KEYCODE_BUTTON_MODE)
 
     // D-pad and face buttons.
-    Box(Modifier.align(Alignment.BottomStart).offset(x = 1.5f * u, y = -bottomGap).size(big)) {
+    Box(Modifier.align(Alignment.BottomStart).offset(x = u * 1.5f, y = -bottomGap).size(big)) {
         LemuroidControlCross(id = Id.DiscreteDirection(ComposeTouchLayouts.MOTION_SOURCE_DPAD))
     }
-    Box(Modifier.align(Alignment.BottomEnd).offset(x = -1.5f * u, y = -bottomGap).size(big)) {
+    Box(Modifier.align(Alignment.BottomEnd).offset(x = -u * 1.5f, y = -bottomGap).size(big)) {
         DsFaceButtons()
     }
 
     // SELECT and START, small and round, bottom center.
-    val small = 10.5f * u
-    RoundLabelButton(Modifier.align(Alignment.BottomCenter).offset(x = -(small / 2 + 0.8f * u), y = -1.5f * u).size(small), "SELECT", KeyEvent.KEYCODE_BUTTON_SELECT)
-    RoundLabelButton(Modifier.align(Alignment.BottomCenter).offset(x = small / 2 + 0.8f * u, y = -1.5f * u).size(small), "START", KeyEvent.KEYCODE_BUTTON_START)
+    val small = u * 10.5f
+    RoundLabelButton(Modifier.align(Alignment.BottomCenter).offset(x = -(small / 2 + u * 0.8f), y = -u * 1.5f).size(small), "SELECT", KeyEvent.KEYCODE_BUTTON_SELECT)
+    RoundLabelButton(Modifier.align(Alignment.BottomCenter).offset(x = small / 2 + u * 0.8f, y = -u * 1.5f).size(small), "START", KeyEvent.KEYCODE_BUTTON_START)
 }
 
 context(PadKitScope, BoxScope)
@@ -146,8 +146,8 @@ private fun MelonDSLandscape(
     val blockH = frameH / 2
 
     val u = h / 100
-    val big = minOf(blockH * 0.86f, blockW * 0.62f) * scale
-    val margin = 2.5f * u
+    val big = dpMin(blockH * 0.86f, blockW * 0.62f) * scale
+    val margin = u * 2.5f
 
     // A/B/X/Y centered in the empty block, nudged toward the right edge like melonDS.
     Box(
@@ -165,24 +165,24 @@ private fun MelonDSLandscape(
 
     // L top left corner. R top right corner of the empty block (just under the touch screen),
     // so it never covers the touch screen.
-    val tabW = 16 * u
-    val tabH = 11 * u
+    val tabW = u * 16
+    val tabH = u * 11
     CornerTab(Modifier.offset(x = frameX, y = frameY).size(tabW, tabH), "L", left = true, KeyEvent.KEYCODE_BUTTON_L1)
     CornerTab(Modifier.offset(x = frameX + frameW - tabW, y = blockY).size(tabW, tabH), "R", left = false, KeyEvent.KEYCODE_BUTTON_R1)
 
     // Mic / close lid / menu along the top of the big screen, centered over it.
-    val sq = 11 * u
-    val gap = 1.5f * u
+    val sq = u * 11
+    val gap = u * 1.5f
     val rowX = frameX + thirdW - (sq * 3 + gap * 2) / 2
     UtilitySquare(Modifier.offset(x = rowX, y = frameY + margin).size(sq), R.drawable.button_mic, KeyEvent.KEYCODE_BUTTON_L2)
     UtilitySquare(Modifier.offset(x = rowX + sq + gap, y = frameY + margin).size(sq), R.drawable.button_close_screen, KeyEvent.KEYCODE_BUTTON_THUMBL)
     UtilitySquare(Modifier.offset(x = rowX + (sq + gap) * 2, y = frameY + margin).size(sq), R.drawable.button_menu, KeyEvent.KEYCODE_BUTTON_MODE)
 
     // SELECT and START at the bottom, centered on the screen (over the big screen's right part).
-    val small = 11 * u
-    val pairX = frameX + thirdW * 2 - small * 2 - 4 * u
+    val small = u * 11
+    val pairX = frameX + thirdW * 2 - small * 2 - u * 4
     RoundLabelButton(Modifier.offset(x = pairX, y = frameY + frameH - small - margin).size(small), "SELECT", KeyEvent.KEYCODE_BUTTON_SELECT)
-    RoundLabelButton(Modifier.offset(x = pairX + small + 1.5f * u, y = frameY + frameH - small - margin).size(small), "START", KeyEvent.KEYCODE_BUTTON_START)
+    RoundLabelButton(Modifier.offset(x = pairX + small + u * 1.5f, y = frameY + frameH - small - margin).size(small), "START", KeyEvent.KEYCODE_BUTTON_START)
 }
 
 @Composable
@@ -319,7 +319,7 @@ private fun FlatText(
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val byHeight = maxHeight * sizeFraction
         val byWidth = maxWidth * 0.8f / (text.length * 0.62f)
-        val size = minOf(byHeight, byWidth)
+        val size = dpMin(byHeight, byWidth)
         Text(
             text = text,
             color = color,
@@ -337,3 +337,5 @@ private fun FlatText(
         )
     }
 }
+
+private fun dpMin(a: Dp, b: Dp): Dp = if (a < b) a else b
