@@ -61,6 +61,8 @@ import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import com.swordfish.touchinput.radial.ui.ConsoleSkin
 import com.swordfish.touchinput.radial.ui.GlassSurface
 import com.swordfish.touchinput.radial.ui.LocalConsoleSkin
+import com.swordfish.touchinput.radial.ui.LocalPadLandscape
+import com.swordfish.touchinput.radial.ui.LocalPadOverGame
 import com.swordfish.touchinput.radial.ui.LemuroidButtonPressFeedback
 import gg.padkit.PadKit
 import gg.padkit.config.HapticFeedbackType
@@ -179,6 +181,8 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                     CompositionLocalProvider(
                         LocalLemuroidPadTheme provides LemuroidPadTheme(),
                         LocalConsoleSkin provides consoleSkin,
+                        LocalPadLandscape provides isLandscape,
+                        LocalPadOverGame provides (isLandscape && currentControllerConfig.allowTouchOverlay),
                     ) {
                         if (!isLandscape) {
                             PadContainer(

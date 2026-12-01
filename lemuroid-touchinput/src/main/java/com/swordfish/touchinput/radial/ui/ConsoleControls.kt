@@ -28,7 +28,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -36,6 +39,8 @@ import com.swordfish.touchinput.controller.R
 import com.swordfish.lemuroid.common.compose.textUnit
 import kotlin.math.abs
 import kotlin.math.min
+
+private const val OVER_GAME_ALPHA = 0.6f
 
 private val SHOULDER_LABELS = setOf("L", "R", "L1", "R1", "L2", "R2")
 private val PILL_LABELS = setOf("START", "SELECT", "RESET", "DIFF.A", "DIFF.B", "OPTION 1", "OPTION 2")
@@ -72,11 +77,12 @@ private fun SolidButton(
     content: @Composable () -> Unit,
 ) {
     val base = if (pressed) color.darker(0.25f) else color
+    val alpha = if (LocalPadOverGame.current) opacity * OVER_GAME_ALPHA else opacity
     Box(
         modifier =
             modifier
                 .scale(if (pressed) 0.94f else 1f)
-                .graphicsLayer { alpha = opacity }
+                .graphicsLayer { this.alpha = alpha }
                 .shadow(if (pressed) 0.dp else elevation, shape, clip = false)
                 .background(
                     Brush.linearGradient(
@@ -128,14 +134,14 @@ fun ConsoleButtonForeground(
                     }
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     SolidButton(
-                        modifier = Modifier.size(w * 0.9f, h * 0.34f),
+                        modifier = Modifier.size(w * 0.92f, h * 0.44f),
                         shape = RoundedCornerShape(percent = 50),
                         color = skin.pillColor,
                         pressed = isPressed,
                         opacity = skin.opacity,
                         elevation = 2.dp,
                     ) {
-                        ButtonText(text, skin.pillLabelColor, h * 0.15f, w * 0.85f)
+                        ButtonText(text, skin.pillLabelColor, h * 0.2f, w * 0.8f)
                     }
                 }
             }
@@ -205,14 +211,22 @@ private fun ButtonText(
     width: Dp,
 ) {
     if (text.isEmpty()) return
-    val size = min(height.value, width.value * 0.9f / (text.length * 0.62f)).dp
+    val size = min(height.value, width.value * 0.9f / (text.length * 0.66f)).dp
     Text(
         text = text,
         color = color,
         fontWeight = FontWeight.Black,
         textAlign = TextAlign.Center,
-        fontSize = size.textUnit(),
         maxLines = 1,
+        softWrap = false,
+        // Without this, Android adds font padding that pushes short labels below a small pill.
+        style =
+            TextStyle(
+                fontSize = size.textUnit(),
+                lineHeight = size.textUnit(),
+                platformStyle = PlatformTextStyle(includeFontPadding = false),
+                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+            ),
     )
 }
 
@@ -223,14 +237,16 @@ fun ConsoleDpadForeground(
     directionState: State<Offset>,
 ) {
     val direction = directionState.value
+    val alpha = if (LocalPadOverGame.current) skin.opacity * OVER_GAME_ALPHA else skin.opacity
     Canvas(
         modifier =
             Modifier
                 .fillMaxSize()
                 .padding(6.dp)
-                .graphicsLayer { alpha = skin.opacity },
+                .graphicsLayer { this.alpha = alpha },
     ) {
-        val s = size.minDimension
+        // Leave room for the drop shadow so the bottom arm is never cut off.
+        val s = size.minDimension * 0.92f
         val left = (size.width - s) / 2f
         val top = (size.height - s) / 2f
         val arm = s / 3f

@@ -254,7 +254,7 @@ class BaseGameScreenViewModel(
             if (orientation == TouchControllerSettingsManager.Orientation.LANDSCAPE) {
                 view.updateVariables(
                     Variable("melonds_hybrid_ratio", "2"),
-                    Variable("melonds_hybrid_small_screen", "bottom"),
+                    Variable("melonds_hybrid_small_screen", "one"),
                     Variable("melonds_screen_layout1", "hybrid-top"),
                 )
             } else {

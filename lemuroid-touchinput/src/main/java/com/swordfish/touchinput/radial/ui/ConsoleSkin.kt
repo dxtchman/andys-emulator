@@ -167,3 +167,9 @@ data class ConsoleSkin(
 
 /** Null keeps Lemuroid's original translucent look. */
 val LocalConsoleSkin = compositionLocalOf<ConsoleSkin?> { null }
+
+/** True when the controls sit on top of the game (landscape), so they're drawn see-through. */
+val LocalPadOverGame = compositionLocalOf { false }
+
+/** True in landscape, for layouts that place buttons differently per orientation. */
+val LocalPadLandscape = compositionLocalOf { false }
