@@ -1,0 +1,85 @@
+name: Build melonDS DS core
+
+# Builds melonDS DS (the DS engine Lemuroid uses) for arm64 Android with one change: in the
+# "hybrid" layout with only one small screen, the touch screen goes in the top right corner
+# instead of the bottom right, like the melonDS app. That leaves the bottom right free for the
+# A/B/X/Y buttons in landscape. Published to the "melonds-core" release; the app downloads it.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Get melonDS DS v1.3.1
+        run: |
+          git clone --depth 1 --branch v1.3.1 --recurse-submodules --shallow-submodules https://github.com/JesseTG/melonds-ds mds
+          git -C mds log -1 --format='%H %ci %s'
+
+      - name: Patch touch screen position
+        run: |
+          python3 - <<'PY'
+          p = 'mds/src/libretro/screenlayout.cpp'
+          s = open(p).read()
+          old = '''        case ScreenLayout::HybridTop:
+                  case ScreenLayout::HybridBottom:
+                      return HybridSoutheastMatrix(scale, hybridRatio);'''
+          import re
+          pattern = re.compile(r"(mat3 MelonDsDs::ScreenLayoutData::GetBottomScreenMatrix\(unsigned scale\) const noexcept \{.*?)(case ScreenLayout::HybridTop:\s*case ScreenLayout::HybridBottom:\s*return HybridSoutheastMatrix\(scale, hybridRatio\);)", re.S)
+          m = pattern.search(s)
+          assert m, "patch target not found"
+          replacement = '''case ScreenLayout::HybridTop:
+                  if (hybridSmallScreenLayout == HybridSideScreenDisplay::One)
+                      return HybridNortheastMatrix(scale, hybridRatio); // Andy's Emulator: touch screen top right
+                  return HybridSoutheastMatrix(scale, hybridRatio);
+              case ScreenLayout::HybridBottom:
+                  return HybridSoutheastMatrix(scale, hybridRatio);'''
+          s = s[:m.start(2)] + replacement + s[m.end(2):]
+          open(p, 'w').write(s)
+          print("patched")
+          PY
+          grep -n "Andy's Emulator" -B2 -A3 mds/src/libretro/screenlayout.cpp
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure
+        run: |
+          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          cmake -S mds -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-24 \
+            -DANDROID_STL=c++_static \
+            -DCMAKE_CXX_FLAGS="-Wno-deprecated-declarations -Wno-unknown-attributes"
+
+      - name: Build
+        run: |
+          cmake --build build --parallel "$(nproc)"
+          find build -name '*libretro*.so' -exec ls -la {} \;
+
+      - name: Package
+        run: |
+          SO=$(find build -name 'melondsds_libretro*.so' | head -1)
+          test -n "$SO"
+          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          STRIP=$(find "$NDK/toolchains/llvm/prebuilt" -name llvm-strip | head -1)
+          cp "$SO" libmelondsds_andy_libretro_android.so
+          "$STRIP" --strip-unneeded libmelondsds_andy_libretro_android.so
+          ls -la libmelondsds_andy_libretro_android.so
+          zip -9 melonds_libretro_android.so.zip libmelondsds_andy_libretro_android.so
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: melonds-core
+          name: DS core for Andy's Emulator
+          body: melonDS DS v1.3.1 (arm64) with the touch screen in the top right of the landscape big-screen layout. The app downloads this automatically.
+          files: melonds_libretro_android.so.zip
+          make_latest: false
