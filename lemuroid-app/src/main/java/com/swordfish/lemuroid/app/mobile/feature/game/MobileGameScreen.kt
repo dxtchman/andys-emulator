@@ -158,7 +158,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                     GameScreenLayout.buildConstraintSet(
                         isLandscape,
                         currentControllerConfig?.allowTouchOverlay ?: true,
-                        currentControllerConfig?.landscapeRightPadOnTop ?: false,
+                        currentControllerConfig?.landscapeRightPadColumn ?: false,
                     ),
             ) {
                 Box(

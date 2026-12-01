@@ -14,9 +14,10 @@ data class ControllerConfig(
     val libretroDescriptor: String? = null,
     val libretroId: Int? = null,
     val tiltConfigurations: List<TiltConfiguration> = emptyList(),
-    // Landscape only: put the right-hand buttons at the top so they don't cover something the
-    // game draws in the bottom right (the DS touch screen in the big-screen layout).
-    val landscapeRightPadOnTop: Boolean = false,
+    // Landscape only: the right-hand buttons get their own column beside the game instead of
+    // sitting on top of it, so they never cover the game's right edge (the DS touch screen in
+    // the big-screen layout). Left-hand buttons still sit over the game; both stay at the bottom.
+    val landscapeRightPadColumn: Boolean = false,
 ) : Serializable {
     fun getTouchControllerConfig(): TouchControllerID.Config {
         return TouchControllerID.getConfig(touchControllerID)

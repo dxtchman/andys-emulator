@@ -1,6 +1,7 @@
 package com.swordfish.touchinput.radial.layouts
 
 import android.view.KeyEvent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
@@ -13,15 +14,18 @@ import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonL
 import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonR
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import com.swordfish.touchinput.radial.ui.LemuroidButtonForeground
-import com.swordfish.touchinput.radial.ui.LocalPadLandscape
 import gg.padkit.PadKitScope
 import gg.padkit.ids.Id
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 
-// Laid out like a DS Lite: L and R on the shoulders, D-pad left, A/B/X/Y right, START and
-// SELECT under the face buttons. In landscape the right side sits at the top of the screen
-// (above the small touch screen), so its extra buttons go above and to the left instead.
+// Laid out like a DS Lite: L and R on the shoulders, D-pad left, A/B/X/Y right, SELECT and
+// START under the face buttons.
+//
+// The two sides are exact mirror images (same number of slots at mirrored angles). PadKit sizes
+// each side from its own footprint, so any asymmetry makes L and R different sizes and pulls one
+// cluster toward the middle. Slots are 30 degrees apart, which is exactly one button wide, and no
+// slot sticks out sideways past the main control (angles at least 60 degrees from horizontal).
 
 @Composable
 fun PadKitScope.MelonDSLeft(
@@ -33,12 +37,14 @@ fun PadKitScope.MelonDSLeft(
         modifier = modifier,
         primaryDial = { LemuroidControlCross(id = Id.DiscreteDirection(ComposeTouchLayouts.MOTION_SOURCE_DPAD)) },
         secondaryDials = {
-            SecondaryButtonL()
+            SecondaryButtonL() // 120
             LemuroidControlButton(
                 modifier = Modifier.radialPosition(-120f),
                 id = Id.Key(KeyEvent.KEYCODE_BUTTON_L2),
                 icon = R.drawable.button_mic,
             )
+            // Mirrors START on the right.
+            Box(modifier = Modifier.radialPosition(-90f))
             LemuroidControlButton(
                 modifier = Modifier.radialPosition(-60f),
                 id = Id.Key(KeyEvent.KEYCODE_BUTTON_THUMBL),
@@ -53,12 +59,9 @@ fun PadKitScope.MelonDSRight(
     modifier: Modifier = Modifier,
     settings: TouchControllerSettingsManager.Settings,
 ) {
-    val landscape = LocalPadLandscape.current
     BaseLayoutRight(
         settings = settings,
         modifier = modifier,
-        // In landscape the buttons have to fit above the small touch screen.
-        sizeFactor = if (landscape) 0.85f else 1f,
         primaryDial = {
             LemuroidControlFaceButtons(
                 ids =
@@ -78,24 +81,19 @@ fun PadKitScope.MelonDSRight(
             )
         },
         secondaryDials = {
-            SecondaryButtonR()
-            // Portrait: SELECT and START side by side under the face buttons, menu to the right.
-            // Landscape: nothing below (that's the touch screen); they go up and to the left.
-            val startAngle = if (landscape) 110f else -75f
-            val selectAngle = if (landscape) 150f else -105f
-            val menuAngle = if (landscape) 190f else -30f
+            SecondaryButtonR() // 60, mirrors L
             LemuroidControlButton(
-                modifier = Modifier.radialPosition(startAngle),
-                id = Id.Key(KeyEvent.KEYCODE_BUTTON_START),
-                icon = R.drawable.button_start,
-            )
-            LemuroidControlButton(
-                modifier = Modifier.radialPosition(selectAngle),
+                modifier = Modifier.radialPosition(-120f),
                 id = Id.Key(KeyEvent.KEYCODE_BUTTON_SELECT),
                 icon = R.drawable.button_select,
             )
             LemuroidControlButton(
-                modifier = Modifier.radialPosition(menuAngle),
+                modifier = Modifier.radialPosition(-90f),
+                id = Id.Key(KeyEvent.KEYCODE_BUTTON_START),
+                icon = R.drawable.button_start,
+            )
+            LemuroidControlButton(
+                modifier = Modifier.radialPosition(-60f),
                 id = Id.Key(KeyEvent.KEYCODE_BUTTON_MODE),
                 icon = R.drawable.button_menu,
             )
