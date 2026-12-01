@@ -23,6 +23,10 @@ data class ConsoleSkin(
     /** PlayStation symbol colors (triangle, circle, cross, square). */
     val psSymbols: Boolean = false,
     val opacity: Float = 0.92f,
+    /** Flat, single-color shapes like the melonDS app, instead of lit 3D buttons. */
+    val flat: Boolean = false,
+    /** Background behind the portrait controls; null keeps the default panel. */
+    val panelColor: Color? = null,
 ) {
     fun faceFill(label: String?): Color = label?.let { faceColors[it] } ?: buttonColor
 
@@ -71,15 +75,20 @@ data class ConsoleSkin(
                 pillColor = Color(0xFF3B3E50),
             )
 
-        // DS Lite style: light buttons with dark letters, dark D-pad.
+        // melonDS app style: flat dark gray shapes with light gray marks, on black.
+        private val MELON_GRAY = Color(0xFF4A4A4A)
+        private val MELON_MARK = Color(0xFFA8A8A8)
         private val DS =
             ConsoleSkin(
-                buttonColor = LIGHT_GRAY,
-                labelColor = Color(0xFF3A3A40),
-                dpadColor = Color(0xFF3A3A40),
-                shoulderColor = Color(0xFFBFBFC6),
-                pillColor = Color(0xFFBFBFC6),
-                pillLabelColor = Color(0xFF3A3A40),
+                buttonColor = MELON_GRAY,
+                labelColor = MELON_MARK,
+                dpadColor = MELON_GRAY,
+                shoulderColor = MELON_GRAY,
+                pillColor = MELON_GRAY,
+                pillLabelColor = MELON_MARK,
+                opacity = 0.95f,
+                flat = true,
+                panelColor = Color.Black,
             )
 
         // 3DS: dark buttons with colored letters.

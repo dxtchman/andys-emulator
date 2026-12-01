@@ -45,6 +45,8 @@ class CoreUpdaterImpl(
     // This is the last tagged versions of cores.
     companion object {
         private const val CORES_VERSION = "1.17.0"
+        private const val MELONDS_CORE_URL =
+            "https://github.com/dxtchman/andys-emulator/releases/download/melonds-core/melonds_libretro_android.so.zip"
         private const val DOLPHIN_CORE_URL =
             "https://github.com/dxtchman/andys-emulator/releases/download/dolphin-core/dolphin_libretro_android.so.zip"
     }
@@ -103,6 +105,10 @@ class CoreUpdaterImpl(
         // Andy's Emulator's own GitHub releases, zipped.
         if (coreID == CoreID.DOLPHIN) {
             downloadZippedCore(Uri.parse(DOLPHIN_CORE_URL), destFile)
+            return destFile
+        }
+        if (coreID == CoreID.MELONDS) {
+            downloadZippedCore(Uri.parse(MELONDS_CORE_URL), destFile)
             return destFile
         }
 

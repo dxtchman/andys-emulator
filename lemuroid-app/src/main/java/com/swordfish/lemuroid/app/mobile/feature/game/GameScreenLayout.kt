@@ -16,11 +16,12 @@ object GameScreenLayout {
     fun buildConstraintSet(
         isLandscape: Boolean,
         allowTouchOverlay: Boolean,
-        rightPadColumn: Boolean = false,
+        fullScreenLayout: Boolean = false,
     ): ConstraintSet {
         return when {
+            fullScreenLayout && !isLandscape -> buildConstraintSetPortraitFullWidth()
+            fullScreenLayout -> buildConstraintSetLandscapeFullScreen()
             !isLandscape -> buildConstraintSetPortrait()
-            allowTouchOverlay && rightPadColumn -> buildConstraintSetLandscapeRightColumn()
             allowTouchOverlay -> buildConstraintSetLandscape()
             else -> buildConstraintSetLandscapeNoOverlay()
         }
@@ -78,11 +79,57 @@ object GameScreenLayout {
         }
     }
 
-    /**
-     * Left buttons over the game, right buttons in their own column at the bottom right. The
-     * game fills everything left of that column.
-     */
-    private fun buildConstraintSetLandscapeRightColumn(): ConstraintSet {
+    /** One full-width control area under the game; it sets its own height. */
+    private fun buildConstraintSetPortraitFullWidth(): ConstraintSet {
+        return ConstraintSet {
+            val gameView = createRefFor(CONSTRAINTS_GAME_VIEW)
+            val leftPad = createRefFor(CONSTRAINTS_LEFT_PAD)
+            val rightPad = createRefFor(CONSTRAINTS_RIGHT_PAD)
+            val gameContainer = createRefFor(CONSTRAINTS_GAME_CONTAINER)
+            val bottomContainer = createRefFor(CONSTRAINTS_BOTTOM_CONTAINER)
+
+            constrain(leftPad) {
+                width = Dimension.fillToConstraints
+                height = Dimension.wrapContent
+                absoluteLeft.linkTo(parent.absoluteLeft)
+                absoluteRight.linkTo(parent.absoluteRight)
+                bottom.linkTo(parent.bottom)
+            }
+
+            constrain(rightPad) {
+                absoluteRight.linkTo(parent.absoluteRight)
+                bottom.linkTo(parent.bottom)
+            }
+
+            constrain(gameView) {
+                width = Dimension.fillToConstraints
+                height = Dimension.fillToConstraints
+                top.linkTo(parent.top)
+                absoluteLeft.linkTo(parent.absoluteLeft)
+                absoluteRight.linkTo(parent.absoluteRight)
+                bottom.linkTo(leftPad.top)
+            }
+
+            constrain(bottomContainer) {
+                width = Dimension.fillToConstraints
+                height = Dimension.fillToConstraints
+                absoluteLeft.linkTo(parent.absoluteLeft)
+                absoluteRight.linkTo(parent.absoluteRight)
+                top.linkTo(leftPad.top)
+                bottom.linkTo(parent.bottom)
+            }
+
+            constrain(gameContainer) {
+                absoluteLeft.linkTo(gameView.absoluteLeft)
+                absoluteRight.linkTo(gameView.absoluteRight)
+                top.linkTo(gameView.top)
+                bottom.linkTo(gameView.bottom)
+            }
+        }
+    }
+
+    /** Game across the whole screen with one control layout on top of it. */
+    private fun buildConstraintSetLandscapeFullScreen(): ConstraintSet {
         return ConstraintSet {
             val gameView = createRefFor(CONSTRAINTS_GAME_VIEW)
             val leftPad = createRefFor(CONSTRAINTS_LEFT_PAD)
@@ -90,22 +137,24 @@ object GameScreenLayout {
             val gameContainer = createRefFor(CONSTRAINTS_GAME_CONTAINER)
 
             constrain(leftPad) {
+                width = Dimension.fillToConstraints
+                height = Dimension.fillToConstraints
                 absoluteLeft.linkTo(parent.absoluteLeft)
+                absoluteRight.linkTo(parent.absoluteRight)
+                top.linkTo(parent.top)
                 bottom.linkTo(parent.bottom)
-                width = Dimension.wrapContent
             }
 
             constrain(rightPad) {
                 absoluteRight.linkTo(parent.absoluteRight)
                 bottom.linkTo(parent.bottom)
-                width = Dimension.wrapContent
             }
 
             constrain(gameView) {
                 width = Dimension.fillToConstraints
                 height = Dimension.fillToConstraints
                 absoluteLeft.linkTo(parent.absoluteLeft)
-                absoluteRight.linkTo(rightPad.absoluteLeft)
+                absoluteRight.linkTo(parent.absoluteRight)
                 top.linkTo(parent.top)
                 bottom.linkTo(parent.bottom)
             }

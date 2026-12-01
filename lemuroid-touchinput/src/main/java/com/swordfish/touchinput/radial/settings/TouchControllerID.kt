@@ -26,6 +26,7 @@ import com.swordfish.touchinput.radial.layouts.Genesis6Left
 import com.swordfish.touchinput.radial.layouts.Genesis6Right
 import com.swordfish.touchinput.radial.layouts.LynxLeft
 import com.swordfish.touchinput.radial.layouts.LynxRight
+import com.swordfish.touchinput.radial.layouts.MelonDSFreeLayout
 import com.swordfish.touchinput.radial.layouts.MelonDSLeft
 import com.swordfish.touchinput.radial.layouts.MelonDSRight
 import com.swordfish.touchinput.radial.layouts.N64Left
@@ -116,8 +117,9 @@ enum class TouchControllerID {
 
                 MELONDS ->
                     Config(
-                        { modifier, settings -> MelonDSLeft(modifier, settings) },
-                        { modifier, settings -> MelonDSRight(modifier, settings) },
+                        // One melonDS-style layout for the whole control area; nothing on the right.
+                        { modifier, settings -> MelonDSFreeLayout(modifier, settings) },
+                        { _, _ -> },
                     )
 
                 PSX ->

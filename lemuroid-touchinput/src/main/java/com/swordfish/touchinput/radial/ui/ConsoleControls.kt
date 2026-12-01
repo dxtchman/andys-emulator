@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -42,6 +43,7 @@ import kotlin.math.abs
 import kotlin.math.min
 
 private const val OVER_GAME_ALPHA = 0.75f
+private const val FLAT_OVER_GAME_ALPHA = 0.62f
 
 // A light rim so dark buttons stay visible over dark game scenes.
 private val OVER_GAME_RIM = Color.White.copy(alpha = 0.55f)
@@ -80,8 +82,21 @@ private fun SolidButton(
     elevation: Dp = 3.dp,
     content: @Composable () -> Unit,
 ) {
-    val base = if (pressed) color.darker(0.25f) else color
     val overGame = LocalPadOverGame.current
+    if (LocalConsoleSkin.current?.flat == true) {
+        // melonDS look: one flat color, a bit lighter while held.
+        val fill = if (pressed) color.lighter(0.25f) else color
+        val flatAlpha = if (overGame) opacity * FLAT_OVER_GAME_ALPHA else opacity
+        Box(
+            modifier =
+                modifier
+                    .graphicsLayer { this.alpha = flatAlpha }
+                    .background(fill, shape),
+            contentAlignment = Alignment.Center,
+        ) { content() }
+        return
+    }
+    val base = if (pressed) color.darker(0.25f) else color
     val alpha = if (overGame) opacity * OVER_GAME_ALPHA else opacity
     Box(
         modifier =
@@ -245,6 +260,10 @@ fun ConsoleDpadForeground(
     skin: ConsoleSkin,
     directionState: State<Offset>,
 ) {
+    if (skin.flat) {
+        FlatDpadForeground(skin, directionState)
+        return
+    }
     val direction = directionState.value
     val overGame = LocalPadOverGame.current
     val alpha = if (overGame) skin.opacity * OVER_GAME_ALPHA else skin.opacity
@@ -358,6 +377,48 @@ private fun DrawScope.arrow(
     }
     p.close()
     drawPath(p, color)
+}
+
+/** melonDS-style D-pad: a flat cross with a short line on each arm. */
+@Composable
+private fun FlatDpadForeground(
+    skin: ConsoleSkin,
+    directionState: State<Offset>,
+) {
+    val direction = directionState.value
+    val alpha = if (LocalPadOverGame.current) skin.opacity * FLAT_OVER_GAME_ALPHA else skin.opacity
+    Canvas(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(4.dp)
+                .graphicsLayer { this.alpha = alpha },
+    ) {
+        val s = size.minDimension
+        val left = (size.width - s) / 2f
+        val top = (size.height - s) / 2f
+        val arm = s / 3f
+        val cross = crossPath(left, top, s, arm, arm * 0.1f)
+        drawPath(cross, skin.dpadColor)
+
+        val held = skin.dpadColor.lighter(0.25f)
+        if (direction.x < -0.3f) drawRect(held, Offset(left, top + arm), Size(arm, arm))
+        if (direction.x > 0.3f) drawRect(held, Offset(left + 2 * arm, top + arm), Size(arm, arm))
+        if (direction.y < -0.3f) drawRect(held, Offset(left + arm, top), Size(arm, arm))
+        if (direction.y > 0.3f) drawRect(held, Offset(left + arm, top + 2 * arm), Size(arm, arm))
+
+        // Short rounded marks: vertical on up/down, horizontal on left/right.
+        val mark = skin.labelColor
+        val long = arm * 0.42f
+        val thick = arm * 0.16f
+        val r = CornerRadius(thick / 2, thick / 2)
+        val c = left + s / 2f
+        val m = top + s / 2f
+        drawRoundRect(mark, Offset(c - thick / 2, top + arm * 0.22f), Size(thick, long), r)
+        drawRoundRect(mark, Offset(c - thick / 2, top + s - arm * 0.22f - long), Size(thick, long), r)
+        drawRoundRect(mark, Offset(left + arm * 0.22f, m - thick / 2), Size(long, thick), r)
+        drawRoundRect(mark, Offset(left + s - arm * 0.22f - long, m - thick / 2), Size(long, thick), r)
+    }
 }
 
 /** Base under an analog stick when the console skin is on. */

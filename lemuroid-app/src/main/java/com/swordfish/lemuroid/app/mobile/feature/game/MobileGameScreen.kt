@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.app.mobile.feature.game
 
 import android.graphics.RectF
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -158,7 +159,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                     GameScreenLayout.buildConstraintSet(
                         isLandscape,
                         currentControllerConfig?.allowTouchOverlay ?: true,
-                        currentControllerConfig?.landscapeRightPadColumn ?: false,
+                        currentControllerConfig?.fullScreenLayout ?: false,
                     ),
             ) {
                 Box(
@@ -187,6 +188,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                         if (!isLandscape) {
                             PadContainer(
                                 modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_BOTTOM_CONTAINER),
+                                color = consoleSkin.panelColor,
                             )
                         } else if (!currentControllerConfig.allowTouchOverlay) {
                             PadContainer(
@@ -236,7 +238,14 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
 }
 
 @Composable
-private fun PadContainer(modifier: Modifier = Modifier) {
+private fun PadContainer(
+    modifier: Modifier = Modifier,
+    color: androidx.compose.ui.graphics.Color? = null,
+) {
+    if (color != null) {
+        Box(modifier = modifier.background(color))
+        return
+    }
     val theme = LocalLemuroidPadTheme.current
     GlassSurface(
         modifier = modifier,

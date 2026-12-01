@@ -72,10 +72,13 @@ enum class CoreID(
         "DeSmuME (Deprecated)",
         "libdesmume_libretro_android.so",
     ),
+    // Same melonDS DS version Lemuroid ships, built by Andy's Emulator with the touch screen in
+    // the top right of the landscape big-screen layout. Its own file name so the old one is
+    // ignored; the core name stays "melonds" so saves carry over.
     MELONDS(
         "melonds",
         "MelonDS",
-        "libmelonds_libretro_android.so",
+        "libmelondsds_andy_libretro_android.so",
     ),
     HANDY(
         "handy",

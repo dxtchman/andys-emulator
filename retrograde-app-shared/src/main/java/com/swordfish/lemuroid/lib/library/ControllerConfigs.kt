@@ -270,10 +270,10 @@ object ControllerConfigs {
             R.string.controller_default,
             TouchControllerID.MELONDS,
             mergeDPADAndLeftStickEvents = true,
-            // Landscape uses the big-top-screen layout; the left buttons sit over the big screen
-            // and the right buttons get their own column, clear of the small touch screen.
+            // melonDS-style layout: big top screen across the width in landscape with the touch
+            // screen top right; buttons placed around it like the melonDS app.
             allowTouchOverlay = true,
-            landscapeRightPadColumn = true,
+            fullScreenLayout = true,
             tiltConfigurations =
                 listOf(
                     TILT_CONFIGURATION_DISABLED,
