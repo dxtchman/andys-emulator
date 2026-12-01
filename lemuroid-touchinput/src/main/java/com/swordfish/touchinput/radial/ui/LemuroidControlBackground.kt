@@ -7,6 +7,8 @@ import com.swordfish.touchinput.radial.LocalLemuroidPadTheme
 
 @Composable
 fun LemuroidControlBackground(modifier: Modifier = Modifier) {
+    // Real consoles don't have a disc behind their buttons.
+    if (LocalConsoleSkin.current != null) return
     val theme = LocalLemuroidPadTheme.current
     GlassSurface(
         modifier = modifier.fillMaxSize(),

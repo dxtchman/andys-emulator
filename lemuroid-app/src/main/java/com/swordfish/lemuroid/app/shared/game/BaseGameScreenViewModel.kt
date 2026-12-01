@@ -27,6 +27,7 @@ import com.swordfish.lemuroid.common.longAnimationDuration
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
 import com.swordfish.lemuroid.lib.core.CoreVariablesManager
 import com.swordfish.lemuroid.lib.game.GameLoader
+import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.lemuroid.lib.library.db.entity.Game
@@ -34,6 +35,7 @@ import com.swordfish.lemuroid.lib.saves.SavesManager
 import com.swordfish.lemuroid.lib.saves.StatesManager
 import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
 import com.swordfish.libretrodroid.GLRetroView
+import com.swordfish.libretrodroid.Variable
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import gg.padkit.inputevents.InputEvent
@@ -182,6 +184,14 @@ class BaseGameScreenViewModel(
         lifecycle: LifecycleOwner,
     ): GLRetroView {
         val (gameData, result) = retroGameView.createRetroView(context, lifecycle)
+        portraitDsLayout =
+            gameData.coreVariables.firstOrNull { it.key == "melonds_screen_layout1" }?.value ?: "top-bottom"
+        viewModelScope.launch {
+            // Variables can only change once the core is running.
+            retroGameView.waitGLEvent<GLRetroView.GLRetroEvents.FrameRendered>()
+            coreRunning = true
+            applyScreenLayoutForOrientation()
+        }
         viewModelScope.launch {
             gameData.quickSaveData?.let {
                 saves.restoreAutoSaveAsync(it)
@@ -219,6 +229,35 @@ class BaseGameScreenViewModel(
 
     fun onScreenOrientationChanged(orientation: TouchControllerSettingsManager.Orientation) {
         touchControls.updateScreenOrientation(orientation)
+        currentOrientation = orientation
+        applyScreenLayoutForOrientation()
+    }
+
+    private val coreID = systemCoreConfig.coreID
+    private var currentOrientation: TouchControllerSettingsManager.Orientation? = null
+    private var portraitDsLayout = "top-bottom"
+    private var coreRunning = false
+
+    /**
+     * DS in landscape: a big top screen with the touch screen small in the bottom right corner
+     * (melonDS "hybrid" layout), instead of two tiny stacked screens. Portrait goes back to the
+     * player's own layout setting.
+     */
+    private fun applyScreenLayoutForOrientation() {
+        if (coreID != CoreID.MELONDS || !coreRunning) return
+        val orientation = currentOrientation ?: return
+        val view = retroGameView.retroGameView ?: return
+        runCatching {
+            if (orientation == TouchControllerSettingsManager.Orientation.LANDSCAPE) {
+                view.updateVariables(
+                    Variable("melonds_hybrid_ratio", "2"),
+                    Variable("melonds_hybrid_small_screen", "bottom"),
+                    Variable("melonds_screen_layout1", "hybrid-top"),
+                )
+            } else {
+                view.updateVariables(Variable("melonds_screen_layout1", portraitDsLayout))
+            }
+        }.onFailure { Timber.e(it, "Couldn't change DS screen layout") }
     }
 
     fun isTouchControllerVisible(): Flow<Boolean> {

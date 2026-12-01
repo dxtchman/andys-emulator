@@ -8,7 +8,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.swordfish.touchinput.radial.LocalLemuroidPadTheme
 import com.swordfish.touchinput.radial.ui.LemuroidButtonForeground
+import com.swordfish.touchinput.radial.ui.ConsoleAnalogBase
 import com.swordfish.touchinput.radial.ui.LemuroidControlBackground
+import com.swordfish.touchinput.radial.ui.LocalConsoleSkin
 import gg.padkit.PadKitScope
 import gg.padkit.controls.ControlAnalog
 import gg.padkit.ids.Id
@@ -32,7 +34,10 @@ fun LemuroidControlAnalog(
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { LemuroidControlBackground(Modifier.fillMaxSize(0.8f)) }
+                ) {
+                    val skin = LocalConsoleSkin.current
+                    if (skin != null) ConsoleAnalogBase(skin) else LemuroidControlBackground(Modifier.fillMaxSize(0.8f))
+                }
             },
             foreground = { LemuroidButtonForeground(pressed = it) },
         )

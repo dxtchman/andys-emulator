@@ -21,6 +21,11 @@ fun LemuroidCrossForeground(
     allowDiagonals: Boolean,
     directionState: State<Offset>,
 ) {
+    val skin = LocalConsoleSkin.current
+    if (skin != null) {
+        ConsoleDpadForeground(skin, directionState)
+        return
+    }
     DefaultCrossForeground(
         modifier = Modifier.fillMaxSize(),
         directionState = directionState,

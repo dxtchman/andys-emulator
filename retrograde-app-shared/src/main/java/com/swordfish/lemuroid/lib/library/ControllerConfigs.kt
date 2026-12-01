@@ -270,7 +270,10 @@ object ControllerConfigs {
             R.string.controller_default,
             TouchControllerID.MELONDS,
             mergeDPADAndLeftStickEvents = true,
-            allowTouchOverlay = false,
+            // Landscape uses the big-top-screen layout across the whole width; the buttons sit on
+            // top of it, with the right ones above the small touch screen.
+            allowTouchOverlay = true,
+            landscapeRightPadOnTop = true,
             tiltConfigurations =
                 listOf(
                     TILT_CONFIGURATION_DISABLED,

@@ -16,10 +16,11 @@ object GameScreenLayout {
     fun buildConstraintSet(
         isLandscape: Boolean,
         allowTouchOverlay: Boolean,
+        rightPadOnTop: Boolean = false,
     ): ConstraintSet {
         return when {
             !isLandscape -> buildConstraintSetPortrait()
-            allowTouchOverlay -> buildConstraintSetLandscape()
+            allowTouchOverlay -> buildConstraintSetLandscape(rightPadOnTop)
             else -> buildConstraintSetLandscapeNoOverlay()
         }
     }
@@ -76,7 +77,7 @@ object GameScreenLayout {
         }
     }
 
-    private fun buildConstraintSetLandscape(): ConstraintSet {
+    private fun buildConstraintSetLandscape(rightPadOnTop: Boolean): ConstraintSet {
         return ConstraintSet {
             val gameView = createRefFor(CONSTRAINTS_GAME_VIEW)
             val leftPad = createRefFor(CONSTRAINTS_LEFT_PAD)
@@ -100,7 +101,7 @@ object GameScreenLayout {
             }
 
             constrain(rightPad) {
-                verticalBias = 1.0f
+                verticalBias = if (rightPadOnTop) 0.0f else 1.0f
                 bottom.linkTo(parent.bottom)
                 top.linkTo(parent.top)
             }

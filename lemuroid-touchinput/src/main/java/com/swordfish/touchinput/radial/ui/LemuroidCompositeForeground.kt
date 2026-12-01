@@ -8,6 +8,8 @@ import com.swordfish.touchinput.radial.LocalLemuroidPadTheme
 
 @Composable
 fun LemuroidCompositeForeground(pressed: State<Boolean>) {
+    // The between-buttons hit areas still work, they just aren't drawn on console skins.
+    if (LocalConsoleSkin.current != null) return
     val theme = LocalLemuroidPadTheme.current
     GlassSurface(
         modifier = Modifier.fillMaxSize(),

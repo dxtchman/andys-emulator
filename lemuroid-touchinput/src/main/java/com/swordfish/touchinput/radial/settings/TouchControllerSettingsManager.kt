@@ -119,7 +119,7 @@ class TouchControllerSettingsManager(private val sharedPreferences: SharedPrefer
     }
 
     companion object {
-        const val DEFAULT_SCALE = 0.5f
+        const val DEFAULT_SCALE = 0.3f
         const val DEFAULT_ROTATION = 0.0f
         const val DEFAULT_MARGIN_X = 0.0f
         const val DEFAULT_MARGIN_Y = 0.0f

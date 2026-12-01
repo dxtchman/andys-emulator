@@ -46,6 +46,11 @@ fun LemuroidButtonForeground(
     iconScale: Float = 0.5f,
     labelScale: Float = 1.0f,
 ) {
+    val skin = LocalConsoleSkin.current
+    if (skin != null) {
+        ConsoleButtonForeground(skin, pressed, label, icon)
+        return
+    }
     LemuroidButtonForeground(
         modifier = modifier,
         pressed = pressed,
